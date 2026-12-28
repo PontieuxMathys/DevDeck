@@ -1,0 +1,273 @@
+from flask import Flask, jsonify, render_template, request
+from utils.git_utils import (
+    get_recent_commits,
+    get_commits_today,
+    get_commits_to_pull,
+    get_uncommitted_files,
+    get_branches,
+    commit_and_push
+)
+from utils.project_utils import (
+    load_projects,
+    get_selected_project,
+    add_project,
+    select_project,
+    delete_project,
+    get_commit_settings,
+    update_commit_settings
+)
+import os
+import uuid
+from datetime import datetime
+
+
+app = Flask(__name__)
+
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+
+@app.route("/test", methods=["POST"])
+def test():
+    return jsonify({"message": "Serveur connecté"})
+
+
+@app.route("/api/commits")
+def commits():
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify([])
+
+    commits_list = get_recent_commits(project["path"])
+    return jsonify(commits_list)
+
+
+@app.route("/api/stats")
+def stats():
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify({
+            "commits_today": 0,
+            "to_pull": None,
+            "uncommitted": 0
+        })
+
+    project_path = project["path"]
+
+    return jsonify({
+        "commits_today": get_commits_today(project_path),
+        "to_pull": get_commits_to_pull(project_path),
+        "uncommitted": get_uncommitted_files(project_path)
+    })
+
+
+@app.route("/api/projects")
+def projects():
+    return jsonify(load_projects())
+
+
+@app.route("/api/projects/selected")
+def select_projects():
+    return jsonify(get_selected_project(load_projects()))
+
+
+@app.route("/api/projects/select", methods=["POST"])
+def select_project_route():
+    data = request.get_json()
+
+    if not isinstance(data, dict) or not data.get("project_id"):
+        return jsonify({"success": False}), 400
+
+    if not select_project(load_projects(), data["project_id"]):
+        return jsonify({"success": False}), 400
+
+    return jsonify({"success": True})
+
+
+@app.route("/api/projects/add", methods=["POST"])
+def add_project_route():
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({"success": False}), 400
+
+    name = data.get("name", "").strip()
+    path = data.get("path", "").strip()
+    start_date = data.get("start_date", "")
+    deadline = data.get("deadline", "")
+
+    if not name or not path or not start_date or not deadline:
+        return jsonify({"success": False}), 400
+
+    if not os.path.isdir(path):
+        return jsonify({
+            "success": False,
+            "error": "Invalid path"
+        }), 400
+
+    try:
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(deadline, "%Y-%m-%d")
+    except ValueError:
+        return jsonify({"success": False}), 400
+
+    if end < start:
+        return jsonify({"success": False}), 400
+
+    project = {
+        "id": uuid.uuid4().hex,
+        "name": name,
+        "path": path,
+        "start_date": start_date,
+        "deadline": deadline
+    }
+
+    projects_data = load_projects()
+    add_project(projects_data, project)
+
+    return jsonify({
+        "success": True,
+        "project": project
+    })
+
+
+@app.route("/api/projects/delete", methods=["POST"])
+def delete_project_route():
+    data = request.get_json()
+
+    if not isinstance(data, dict) or not data.get("project_id"):
+        return jsonify({"success": False}), 400
+
+    projects_data = load_projects()
+
+    if not delete_project(projects_data, data["project_id"]):
+        return jsonify({"success": False}), 404
+
+    return jsonify({"success": True})
+
+
+@app.route("/api/commit-settings", methods=["GET"])
+def commit_settings():
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify({"error": "No project selected"}), 404
+
+    return jsonify(get_commit_settings(project))
+
+
+@app.route("/api/commit-settings", methods=["POST"])
+def update_commit_settings_route():
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify({"success": False}), 404
+
+    settings = request.get_json()
+
+    if not isinstance(settings, dict):
+        return jsonify({"success": False}), 400
+
+    if not update_commit_settings(project, settings):
+        return jsonify({"success": False}), 400
+
+    return jsonify({"success": True})
+
+
+@app.route("/api/branches")
+def branches():
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify([])
+
+    return jsonify(get_branches(project["path"]))
+
+
+@app.route("/api/commit-push", methods=["POST"])
+def commit_push_route():
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Invalid request."
+        }), 400
+
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify({
+            "success": False,
+            "error": "No project selected."
+        }), 404
+
+    branch = data.get("branch", "")
+    commit_type = data.get("type", "")
+    description = data.get("description", "")
+
+    if not all(isinstance(value, str) for value in (
+        branch, commit_type, description
+    )):
+        return jsonify({
+            "success": False,
+            "error": "Invalid commit information."
+        }), 400
+
+    branch = branch.strip()
+    commit_type = commit_type.strip()
+    description = description.strip()
+
+    settings = get_commit_settings(project)
+    identifier = settings.get("identifier", "").strip()
+    allowed_types = settings.get("types", [])
+
+    if not isinstance(allowed_types, list):
+        return jsonify({
+            "success": False,
+            "error": "Invalid commit settings."
+        }), 400
+
+    if not identifier or not branch or not commit_type or not description:
+        return jsonify({
+            "success": False,
+            "error": "Please complete all commit fields and configure your identifier."
+        }), 400
+
+    if commit_type not in allowed_types:
+        return jsonify({
+            "success": False,
+            "error": "Invalid commit type."
+        }), 400
+
+    convention = settings.get("convention", "epitech")
+
+    if convention == "epitech":
+        message = (
+            "[" + identifier + "][" + branch + "] "
+            + commit_type + ": " + description
+        )
+    elif convention == "conventional":
+        message = commit_type + ": " + description
+    else:
+        return jsonify({
+            "success": False,
+            "error": "The selected commit convention is not supported yet."
+        }), 400
+
+    result = commit_and_push(
+        project["path"],
+        message,
+        branch
+    )
+
+    status = 200 if result.get("success") else 400
+    return jsonify(result), status
+
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

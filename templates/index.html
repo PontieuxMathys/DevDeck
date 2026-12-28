@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevDeck</title>
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="topbar">
+        <h1 class="logo">◆ DevDeck</h1>
+
+        <nav class="navigation">
+            <button class="nav-button active" id="dashboard-tab" type="button">
+                Dashboard
+            </button>
+            <button class="nav-button" id="projects-tab" type="button">
+                Projects
+            </button>
+            <button class="nav-button" id="settings-tab" type="button">
+                Settings
+            </button>
+        </nav>
+
+        <label class="switch" for="theme">
+            <input type="checkbox" id="theme">
+            <span>Light mode</span>
+        </label>
+    </header>
+
+    <!-- Dashboard page -->
+    <div id="dashboard-page">
+
+        <div class="title">
+            <div>
+                <h2>Dashboard</h2>
+                <p class="muted">Welcome back to DevDeck.</p>
+            </div>
+
+            <select id="project-selector" class="btn">
+                <option value="">Select a project</option>
+            </select>
+        </div>
+
+        <main>
+
+            <!-- Statistics -->
+            <section class="stats">
+
+                <article class="card">
+                    <p class="muted">Commits today</p>
+                    <p class="big" id="commits-today">--</p>
+                    <p class="muted">Daily activity</p>
+                </article>
+
+                <article class="card">
+                    <p class="muted">To pull</p>
+                    <p class="big" id="to-pull">--</p>
+                    <p class="muted">Commits to retrieve</p>
+                </article>
+
+                <article class="card">
+                    <p class="muted">Uncommitted</p>
+                    <p class="big" id="uncommitted">--</p>
+                    <p class="muted">Modified files</p>
+                </article>
+
+                <article class="card focus-card">
+                    <p class="muted">Focus time</p>
+                    <p class="big" id="focus-time">00:00:00</p>
+                    <p class="muted">Today's work</p>
+
+                    <div class="focus-controls">
+                        <button class="btn primary" id="focus-start"
+                            type="button">
+                            Start
+                        </button>
+
+                        <button class="btn" id="focus-pause"
+                            type="button" disabled>
+                            Pause
+                        </button>
+
+                        <button class="btn" id="focus-reset"
+                            type="button">
+                            Reset
+                        </button>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- Weekly activity -->
+            <section class="card week">
+                <div class="card-heading">
+                    <div>
+                        <h2>Weekly activity</h2>
+                        <p class="muted">Commit activity over the week</p>
+                    </div>
+                </div>
+
+                <div class="bars">
+                    <div class="day">
+                        <div class="bar" style="--height: 20%"></div>
+                        <span>Mon</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 35%"></div>
+                        <span>Tue</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 15%"></div>
+                        <span>Wed</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 55%"></div>
+                        <span>Thu</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 40%"></div>
+                        <span>Fri</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 10%"></div>
+                        <span>Sat</span>
+                    </div>
+
+                    <div class="day">
+                        <div class="bar" style="--height: 25%"></div>
+                        <span>Sun</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deadlines and recent commits -->
+            <section class="card deadlines">
+                <h2>Deadlines & Recent Activity</h2>
+
+                <div class="activity-content">
+                    <div class="deadline-list">
+                        <p class="muted">Upcoming deadlines</p>
+                        <p class="empty-state">No deadlines configured.</p>
+                    </div>
+
+                    <div class="recent-commits">
+                        <p class="muted">Recent commits</p>
+                        <div id="commits-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Projects -->
+            <section class="card projects">
+                <h2>Projects</h2>
+
+                <div class="donut">
+                    <strong>--</strong>
+                </div>
+
+                <p class="muted">No project data available.</p>
+            </section>
+
+            <!-- Actions -->
+            <section class="card actions">
+                <h2>Actions</h2>
+
+                <button class="btn primary" id="commit-push-button"
+                    type="button">
+                    Commit & Push
+                </button>
+
+                <button class="btn" type="button">
+                    make re
+                </button>
+
+                <button class="btn" type="button">
+                    make fclean
+                </button>
+
+                <button class="btn" type="button">
+                    git rm
+                </button>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Commit & Push Modal -->
+    <div id="commit-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Commit & Push</h2>
+
+            <form id="commit-form">
+
+                <label for="commit-branch">Branch</label>
+                <select id="commit-branch" required></select>
+
+                <label for="commit-type">Commit type</label>
+                <select id="commit-type" required></select>
+
+                <label for="commit-description">Description</label>
+                <input
+                    type="text"
+                    id="commit-description"
+                    placeholder="Describe your changes..."
+                    required
+                >
+
+                <div class="commit-preview">
+                    <label>Commit message preview</label>
+                    <p id="commit-message-preview">
+                        Your commit message will appear here.
+                    </p>
+                </div>
+
+                <div class="form-buttons">
+                    <button class="btn primary" type="submit">
+                        Commit & Push
+                    </button>
+
+                    <button class="btn" id="close-commit-modal"
+                        type="button">
+                        Cancel
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Projects page -->
+    <div id="projects-page" class="hidden">
+
+        <div class="title">
+            <div>
+                <h2>Projects</h2>
+                <p class="muted">Manage your development projects.</p>
+            </div>
+
+            <button class="btn primary" id="add-project-button"
+                type="button">
+                + Add Project
+            </button>
+        </div>
+
+        <main>
+            <section class="card">
+                <h2>Your projects</h2>
+
+                <div id="projects-list">
+                    <p class="empty-state">No projects available.</p>
+                </div>
+            </section>
+
+            <!-- Add project form -->
+            <section id="project-form-container" class="card hidden">
+                <h2>Add a project</h2>
+
+                <form id="project-form">
+
+                    <label for="project-name">Project name</label>
+                    <input type="text" id="project-name" required>
+
+                    <label for="project-path">Repository path</label>
+                    <input type="text" id="project-path" required
+                        placeholder="/home/user/projects/my_project">
+
+                    <label for="project-start">Start date</label>
+                    <input type="date" id="project-start" required>
+
+                    <label for="project-deadline">Deadline</label>
+                    <input type="date" id="project-deadline" required>
+
+                    <div class="form-buttons">
+                        <button class="btn primary" type="submit">
+                            Add Project
+                        </button>
+
+                        <button class="btn" id="cancel-project"
+                            type="button">
+                            Cancel
+                        </button>
+                    </div>
+
+                </form>
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Settings page -->
+    <div id="settings-page" class="hidden">
+
+        <div class="title">
+            <div>
+                <h2>Settings</h2>
+                <p class="muted">Configure your commit preferences.</p>
+            </div>
+        </div>
+
+        <main>
+            <section class="card">
+                <h2>Commit settings</h2>
+
+                <form id="commit-settings-form">
+
+                    <label for="commit-convention">
+                        Commit convention
+                    </label>
+
+                    <select id="commit-convention" class="btn">
+                        <option value="epitech">Epitech</option>
+                        <option value="conventional">
+                            Conventional Commits
+                        </option>
+                        <option value="custom">Custom</option>
+                    </select>
+
+                    <label for="commit-identifier">Identifier</label>
+
+                    <input type="text" id="commit-identifier"
+                        placeholder="First initial + 2 surname letters"
+                        required>
+
+                    <label for="default-branch">Default branch</label>
+
+                    <select id="default-branch" class="btn">
+                    </select>
+
+                    <label>Commit types</label>
+
+                    <div id="commit-types-list"></div>
+
+                    <div class="form-buttons">
+                        <input type="text" id="new-commit-type"
+                            placeholder="New type (ex: perf)">
+
+                        <button class="btn" id="add-commit-type"
+                            type="button">
+                            Add type
+                        </button>
+                    </div>
+
+                    <button class="btn primary" type="submit">
+                        Save settings
+                    </button>
+
+                </form>
+            </section>
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
