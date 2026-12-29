@@ -25,13 +25,13 @@
         {
             "id": "2c605e5512d04c9a8a9fd8000c0020e7",
             "name": "dashboard",
-            "path": "/home/pontieux/Bureau/Dashboard",
+            "path": "/home/pontieux/Bureau/DevDeck",
             "start_date": "3332-03-31",
             "deadline": "3333-03-31",
             "commit_settings": {
                 "convention": "epitech",
                 "identifier": "MPO",
-                "default_branch": "main",
+                "default_branch": "",
                 "types": [
                     "feat",
                     "fix",
@@ -41,6 +41,13 @@
                     "test"
                 ]
             }
+        },
+        {
+            "id": "593ca765899546b68609b30e4c49f572",
+            "name": "My_radar",
+            "path": "/home/pontieux/Bureau/projet/C graphical/G-MUL-100-LIL-1-1-myradar-13",
+            "start_date": "2026-11-21",
+            "deadline": "2027-01-03"
         }
     ]
 }

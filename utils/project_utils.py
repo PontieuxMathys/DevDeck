@@ -78,3 +78,15 @@ def update_commit_settings(project, settings):
             return True
 
     return False
+
+def update_project(data, project_id, updates):
+    for project in data["projects"]:
+        if project["id"] == project_id:
+            project["name"] = updates["name"]
+            project["path"] = updates["path"]
+            project["start_date"] = updates["start_date"]
+            project["deadline"] = updates["deadline"]
+            save_projects(data)
+            return True
+
+    return False

@@ -179,17 +179,34 @@
                     Commit & Push
                 </button>
 
-                <button class="btn" type="button">
+                <button class="btn" id="make-re-button" type="button">
                     make re
                 </button>
 
-                <button class="btn" type="button">
+                <button class="btn" id="make-fclean-button" type="button">
                     make fclean
                 </button>
 
-                <button class="btn" type="button">
+                <button class="btn" id="git-rm-button" type="button">
                     git rm
                 </button>
+
+                <!-- Command results -->
+                <div id="action-result" class="action-result hidden">
+
+                    <div class="action-counters">
+                        <span class="warning-counter">
+                            Warnings: <strong id="warning-count">0</strong>
+                        </span>
+
+                        <span class="error-counter">
+                            Errors: <strong id="error-count">0</strong>
+                        </span>
+                    </div>
+
+                    <pre id="action-output"></pre>
+
+                </div>
             </section>
 
         </main>
@@ -294,6 +311,39 @@
 
                 </form>
             </section>
+
+            <!-- Edit project form -->
+            <section id="edit-project-container" class="card hidden">
+                <h2>Edit project</h2>
+
+                <form id="edit-project-form">
+                    <input type="hidden" id="edit-project-id">
+
+                    <label for="edit-project-name">Project name</label>
+                    <input type="text" id="edit-project-name" required>
+
+                    <label for="edit-project-path">Repository path</label>
+                    <input type="text" id="edit-project-path" required>
+
+                    <label for="edit-project-start">Start date</label>
+                    <input type="date" id="edit-project-start" required>
+
+                    <label for="edit-project-deadline">Deadline</label>
+                    <input type="date" id="edit-project-deadline" required>
+
+                    <div class="form-buttons">
+                        <button class="btn primary" type="submit">
+                            Save changes
+                        </button>
+
+                        <button class="btn" id="cancel-edit-project"
+                            type="button">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </section>
+
         </main>
 
     </div>

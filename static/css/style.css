@@ -827,3 +827,106 @@ main {
         flex-direction: column;
     }
 }
+
+.edit-project {
+    padding: 8px 14px;
+    border: 1px solid var(--edge);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+}
+
+.edit-project:hover {
+    border-color: #7960ee;
+}
+
+/* ---------- Upcoming Deadlines ---------- */
+
+.deadline-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    margin-top: 10px;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    gap: 12px;
+}
+
+.deadline-info h3 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 5px;
+}
+
+.deadline-info p {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.deadline-remaining {
+    font-size: 13px;
+    font-weight: bold;
+    color: #6f7cff;
+    white-space: nowrap;
+}
+
+.deadline-remaining.urgent {
+    color: #ff626f;
+}
+
+.deadline-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ---------- Action Results ---------- */
+
+.action-result {
+    margin-top: 20px;
+    padding: 15px;
+    background: var(--bg);
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.action-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.action-counters {
+    display: flex;
+    gap: 15px;
+}
+
+.warning-counter {
+    color: #e9a23b;
+}
+
+.error-counter {
+    color: #ff626f;
+}
+
+.action-output,
+#action-output {
+    display: block;
+    max-height: 300px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text);
+    font-size: 12px;
+    font-family: monospace;
+    line-height: 1.5;
+}

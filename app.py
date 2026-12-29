@@ -13,9 +13,11 @@ from utils.project_utils import (
     add_project,
     select_project,
     delete_project,
+    update_project,
     get_commit_settings,
     update_commit_settings
 )
+import subprocess
 import os
 import uuid
 from datetime import datetime
@@ -133,6 +135,74 @@ def add_project_route():
         "success": True,
         "project": project
     })
+
+
+@app.route("/api/projects/update", methods=["POST"])
+def update_project_route():
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Invalid request."
+        }), 400
+
+    project_id = data.get("project_id", "")
+    name = data.get("name", "").strip()
+    path = data.get("path", "").strip()
+    start_date = data.get("start_date", "")
+    deadline = data.get("deadline", "")
+
+    if not all(isinstance(value, str) for value in (
+        project_id, name, path, start_date, deadline
+    )):
+        return jsonify({
+            "success": False,
+            "error": "Invalid project information."
+        }), 400
+
+    if not project_id or not name or not path:
+        return jsonify({
+            "success": False,
+            "error": "Please complete all project fields."
+        }), 400
+
+    if not os.path.isdir(path):
+        return jsonify({
+            "success": False,
+            "error": "Repository path does not exist."
+        }), 400
+
+    try:
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(deadline, "%Y-%m-%d")
+    except ValueError:
+        return jsonify({
+            "success": False,
+            "error": "Invalid project dates."
+        }), 400
+
+    if end < start:
+        return jsonify({
+            "success": False,
+            "error": "Deadline cannot be before the start date."
+        }), 400
+
+    projects_data = load_projects()
+    updates = {
+        "name": name,
+        "path": path,
+        "start_date": start_date,
+        "deadline": deadline
+    }
+
+    if not update_project(projects_data, project_id, updates):
+        return jsonify({
+            "success": False,
+            "error": "Project not found."
+        }), 404
+
+    return jsonify({"success": True})
 
 
 @app.route("/api/projects/delete", methods=["POST"])
@@ -268,6 +338,74 @@ def commit_push_route():
     status = 200 if result.get("success") else 400
     return jsonify(result), status
 
+@app.route("/api/actions/make", methods=["POST"])
+def make_action():
+    data = request.get_json()
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "success": False,
+            "error": "Invalid request."
+        }), 400
+
+    action = data.get("action")
+
+    if action not in ("re", "fclean"):
+        return jsonify({
+            "success": False,
+            "error": "Invalid make command."
+        }), 400
+
+    project = get_selected_project(load_projects())
+
+    if project is None:
+        return jsonify({
+            "success": False,
+            "error": "No project selected."
+        }), 404
+
+    project_path = project["path"]
+
+    if not os.path.isdir(project_path):
+        return jsonify({
+            "success": False,
+            "error": "Project directory does not exist."
+        }), 400
+
+    makefile = os.path.join(project_path, "Makefile")
+
+    if not os.path.isfile(makefile):
+        return jsonify({
+            "success": False,
+            "error": "No Makefile found in this project."
+        }), 400
+
+    try:
+        result = subprocess.run(
+            ["make", "-s", action],
+            cwd=project_path,
+            capture_output=True,
+            text=True,
+            timeout=120
+        )
+
+    except subprocess.TimeoutExpired:
+        return jsonify({
+            "success": False,
+            "error": "Command timed out."
+        }), 408
+
+    except OSError as error:
+        return jsonify({
+            "success": False,
+            "error": str(error)
+        }), 500
+
+    return jsonify({
+        "success": result.returncode == 0,
+        "output": result.stdout + result.stderr,
+        "returncode": result.returncode
+    })
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

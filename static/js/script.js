@@ -116,6 +116,83 @@ function getDaysRemaining(deadline) {
     return Math.ceil(difference / (1000 * 60 * 60 * 24));
 }
 
+function displayUpcomingDeadlines(projects) {
+    const deadlineList = document.querySelector(".deadline-list");
+
+    deadlineList.innerHTML =
+        "<p class='muted'>Upcoming deadlines</p>";
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const upcoming = projects
+        .filter(function(project) {
+            return getDaysRemaining(project.deadline) >= 0;
+        })
+        .sort(function(a, b) {
+            return parseProjectDate(a.deadline) -
+                parseProjectDate(b.deadline);
+        });
+
+    if (upcoming.length === 0) {
+        const empty = document.createElement("p");
+
+        empty.classList.add("empty-state");
+        empty.textContent = "No upcoming deadlines.";
+
+        deadlineList.appendChild(empty);
+        return;
+    }
+
+    upcoming.forEach(function(project) {
+        const item = document.createElement("div");
+        const info = document.createElement("div");
+        const name = document.createElement("h3");
+        const date = document.createElement("p");
+        const remaining = document.createElement("span");
+
+        const indicator = document.createElement("span");
+        const status = document.createElement("div");
+
+        indicator.classList.add("deadline-indicator");
+        indicator.classList.add(
+            "status-" + getProjectStatus(project)
+        );
+
+        status.classList.add("deadline-status");
+
+        item.classList.add("deadline-item");
+        info.classList.add("deadline-info");
+        remaining.classList.add("deadline-remaining");
+
+        const days = getDaysRemaining(project.deadline);
+
+        name.textContent = project.name.toUpperCase();
+        date.textContent = project.deadline.split("-").reverse().join("/");
+
+        if (days === 0) {
+            remaining.textContent = "Today";
+            remaining.classList.add("urgent");
+        } else {
+            remaining.textContent = "D-" + days;
+
+            if (days <= 3)
+                remaining.classList.add("urgent");
+        }
+
+        info.appendChild(name);
+        info.appendChild(date);
+
+        status.appendChild(remaining);
+        status.appendChild(indicator);
+
+        item.appendChild(info);
+        item.appendChild(status);
+
+        deadlineList.appendChild(item);
+    });
+}
+
 function deleteProject(projectId) {
     if (!confirm("Are you sure you want to delete this project?"))
         return;
@@ -165,6 +242,7 @@ function displayProjects(projects) {
         const indicator = document.createElement("span");
         const actionsElement = document.createElement("div");
         const deleteButton = document.createElement("button");
+        const editButton = document.createElement("button");
 
         projectElement.classList.add("project-item");
         projectInfo.classList.add("project-info");
@@ -172,6 +250,7 @@ function displayProjects(projects) {
         indicator.classList.add("deadline-indicator");
         actionsElement.classList.add("project-actions");
         deleteButton.classList.add("delete-project");
+        editButton.classList.add("edit-project");
 
         nameElement.textContent = project.name.toUpperCase();
 
@@ -196,8 +275,15 @@ function displayProjects(projects) {
         );
 
         deleteButton.textContent = "Delete";
+        editButton.textContent = "Edit";
 
-        deleteButton.addEventListener("click", function() {
+        editButton.addEventListener("click", function(event) {
+            event.stopPropagation();
+            openEditProject(project);
+        });
+
+        deleteButton.addEventListener("click", function(event) {
+            event.stopPropagation();
             deleteProject(project.id);
         });
 
@@ -209,6 +295,7 @@ function displayProjects(projects) {
         projectInfo.appendChild(datesElement);
 
         actionsElement.appendChild(indicator);
+        actionsElement.appendChild(editButton);
         actionsElement.appendChild(deleteButton);
 
         projectElement.appendChild(projectInfo);
@@ -235,6 +322,7 @@ fetch("/api/projects")
         projectSelector.value = data.selected_project || "";
 
         displayProjects(data.projects);
+        displayUpcomingDeadlines(data.projects);
     })
     .catch(function(error) {
         console.error("Failed to load projects:", error);
@@ -328,6 +416,76 @@ addProjectButton.addEventListener("click", function() {
 cancelProjectButton.addEventListener("click", function() {
     projectFormContainer.classList.add("hidden");
 });
+
+
+// ---------- Edit Project ----------
+
+const editProjectContainer = document.getElementById(
+    "edit-project-container"
+);
+
+const editProjectForm = document.getElementById("edit-project-form");
+
+const cancelEditProjectButton = document.getElementById(
+    "cancel-edit-project"
+);
+
+function openEditProject(project) {
+    document.getElementById("edit-project-id").value = project.id;
+    document.getElementById("edit-project-name").value = project.name;
+    document.getElementById("edit-project-path").value = project.path;
+    document.getElementById("edit-project-start").value =
+        project.start_date;
+    document.getElementById("edit-project-deadline").value =
+        project.deadline;
+
+    projectFormContainer.classList.add("hidden");
+    editProjectContainer.classList.remove("hidden");
+}
+
+cancelEditProjectButton.addEventListener("click", function() {
+    editProjectContainer.classList.add("hidden");
+    editProjectForm.reset();
+});
+
+editProjectForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const project = {
+        project_id: document.getElementById("edit-project-id").value,
+        name: document.getElementById("edit-project-name").value.trim(),
+        path: document.getElementById("edit-project-path").value.trim(),
+        start_date: document.getElementById("edit-project-start").value,
+        deadline: document.getElementById(
+            "edit-project-deadline"
+        ).value
+    };
+
+    fetch("/api/projects/update", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(project)
+    })
+    .then(function(response) {
+        return response.json().then(function(data) {
+            if (!response.ok || !data.success)
+                throw new Error(data.error || "Failed to update project.");
+            return data;
+        });
+    })
+    .then(function() {
+        location.reload();
+    })
+    .catch(function(error) {
+        console.error("Update project error:", error);
+        alert(error.message);
+    });
+});
+
+
+// ---------- Add Project Form ----------
 
 const projectForm = document.getElementById("project-form");
 
@@ -817,4 +975,93 @@ commitForm.addEventListener("submit", function(event) {
         submitButton.disabled = false;
         submitButton.textContent = originalText;
     });
+});
+
+// ---------- Make Actions ----------
+
+const makeReButton = document.getElementById("make-re-button");
+const makeFcleanButton = document.getElementById("make-fclean-button");
+
+const actionResult = document.getElementById("action-result");
+const actionOutput = document.getElementById("action-output");
+
+const warningCount = document.getElementById("warning-count");
+const errorCount = document.getElementById("error-count");
+
+function runMakeCommand(action) {
+    const confirmed = confirm(
+        "Are you sure you want to run make " + action + "?"
+    );
+
+    if (!confirmed)
+        return;
+
+    makeReButton.disabled = true;
+    makeFcleanButton.disabled = true;
+
+    actionResult.classList.remove("hidden");
+    actionOutput.textContent = "";
+    warningCount.textContent = "0";
+    errorCount.textContent = "0";
+
+    fetch("/api/actions/make", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            action: action
+        })
+    })
+    .then(function(response) {
+        return response.json().then(function(data) {
+            if (!response.ok)
+                throw new Error(data.error || "Command failed.");
+
+            return data;
+        });
+    })
+    .then(function(data) {
+        const output = data.output || "";
+        const lines = output.split("\n");
+
+        const relevantLines = lines.filter(function(line) {
+            return /\bwarning:|\berror:|undefined reference|multiple definition|collect2:|make: \*\*\*/i.test(line);
+        });
+
+        const warnings = output.match(/\bwarning:/gi) || [];
+
+        const errors = output.match(
+            /\berror:|undefined reference|multiple definition|collect2:/gi
+        ) || [];
+
+        warningCount.textContent = warnings.length;
+        errorCount.textContent = errors.length;
+
+        if (relevantLines.length === 0) {
+            if (action === "re") {
+                actionOutput.textContent = "✓ Compilation successful!";
+            } else {
+                actionOutput.textContent = "✓ Cleanup successful!";
+            }
+        } else {
+            actionOutput.textContent = relevantLines.join("\n");
+        }
+    })
+    .catch(function(error) {
+        actionOutput.textContent = error.message;
+        errorCount.textContent = "1";
+    })
+    .finally(function() {
+        makeReButton.disabled = false;
+        makeFcleanButton.disabled = false;
+    });
+}
+
+makeReButton.addEventListener("click", function() {
+    runMakeCommand("re");
+});
+
+makeFcleanButton.addEventListener("click", function() {
+    runMakeCommand("fclean");
 });
