@@ -1,8 +1,14 @@
 import json
 
 def load_projects():
-    with open("projects.json", "r") as file:
-        return json.load(file)
+    try:
+        with open("projects.json", "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        # First launch: projects.json is not in the repository
+        data = {"selected_project": None, "projects": []}
+        save_projects(data)
+        return data
 
 def save_projects(data):
     with open("projects.json", "w") as file:

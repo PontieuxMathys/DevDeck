@@ -408,4 +408,6 @@ def make_action():
     })
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    # Local only by default. DEVDECK_HOST=0.0.0.0 opens it to your network.
+    host = os.environ.get("DEVDECK_HOST", "127.0.0.1")
+    app.run(host=host, port=5000)

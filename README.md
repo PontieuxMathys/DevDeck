@@ -12,7 +12,7 @@ Keep it open next to your code editor to monitor your projects and stay on top o
 
 - **Project management** — Add, select and remove projects.
 - **Project overview** — Get an overview of your projects and their current status.
-- **Weekly activity** — Visualize your coding activity.
+- **Weekly activity** — Planned (the chart currently shows placeholder values).
 - **Commit history** — View recent commits and daily activity.
 - **Git status** — Track uncommitted changes and commits waiting to be pulled.
 - **Deadline tracking** — Monitor project deadlines with visual status indicators.
@@ -106,7 +106,17 @@ Feel free to submit feedback through GitHub Issues.
 
 ## Security
 
-DevDeck executes Git commands on your computer.
+DevDeck executes Git and `make` commands on your computer.
+
+By default, it only listens on `127.0.0.1` (your computer). To use it from a tablet on a network you trust (Linux / macOS):
+
+```bash
+DEVDECK_HOST=0.0.0.0 python app.py
+```
+
+There is no authentication yet: anyone on that network can then control the app.
+
+Your projects are stored in `projects.json`, created on first launch and not meant to be committed.
 
 Only use it on trusted networks. Do not expose the application to the public internet without proper authentication and security measures.
 
