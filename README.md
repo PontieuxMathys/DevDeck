@@ -1,144 +1,206 @@
-# DevDeck
+# ◆ DevDeck
 
-**Your development workspace, all in one place.**
+**Your development workspace, simplified.**
 
-DevDeck is a developer dashboard designed to help you manage your projects, track your activity and perform common Git operations from a single interface.
+DevDeck is a local developer dashboard combined with a Stream Deck-inspired interface. It brings your Git repositories, development statistics, project deadlines and common development commands together in one place.
 
-Keep it open next to your code editor to monitor your projects and stay on top of your work.
+Designed to sit alongside your main development environment, DevDeck helps you keep track of your projects and access frequently used actions without constantly switching between terminals and tools.
 
-## Features
+![DevDeck](assets/preview.png)
 
-### Dashboard
+## ✨ Features
 
-- **Project management** — Add, select and remove projects.
-- **Project overview** — Get an overview of your projects and their current status.
-- **Weekly activity** — Planned (the chart currently shows placeholder values).
-- **Commit history** — View recent commits and daily activity.
-- **Git status** — Track uncommitted changes and commits waiting to be pulled.
-- **Deadline tracking** — Monitor project deadlines with visual status indicators.
+### 📊 Dashboard
 
-### Git Integration
+A central overview of your development activity.
 
-- **Commit & Push** — Stage changes, generate a commit message and push to your remote repository.
-- **Branch selection** — Choose the branch for your commit.
-- **Commit conventions** — Configure commit types and identifiers.
-- **Commit preview** — Preview your commit message before submitting.
+- **Commits today** — Track your daily Git activity.
+- **Commits to pull** — See how many remote commits are waiting to be retrieved.
+- **Uncommitted changes** — Keep track of modified files.
+- **Focus time** — Built-in timer to track your working sessions.
+- **Weekly activity** — Visualize your commits over the last seven days, separated by project.
+- **Project statistics** — Compare the total number of commits across your repositories.
+- **Upcoming deadlines** — Keep an eye on approaching project deadlines.
+- **Recent commits** — Quickly review your latest Git activity.
 
-### Customization
+### 📁 Project Management
 
-- **Dark and light themes** — Choose your preferred appearance.
-- **Project settings** — Configure individual project information and deadlines.
-- **Commit settings** — Customize your commit conventions.
+Manage all your development projects from one interface.
 
-## Deadline Indicators
+- Add and remove projects.
+- Edit project information.
+- Switch between repositories.
+- Configure project names and local paths.
+- Set project start dates and deadlines.
+- Visual deadline indicators based on project progress.
 
-DevDeck uses visual indicators to help you track project deadlines.
+### ⚡ Actions
 
-| Time elapsed | Indicator |
-|---|---|
-| Under 50% | 🟢 Green |
-| 50% – 75% | 🟠 Orange |
-| 75% – 87.5% | 🔴 Red |
-| 87.5% and above | 🔴 Blinking red |
-| Deadline passed | ⚫ Black |
+Quick access to common development operations.
 
-## Tech Stack
+- **Commit & Push** — Create a commit and push it to the selected branch.
+- **make re** — Recompile your project.
+- **make fclean** — Remove generated files using your Makefile.
+- View compilation warnings and errors.
 
-- **Backend:** Python, Flask
-- **Frontend:** HTML, CSS, JavaScript
-- **Version control:** Git
+### ⚙️ Settings
 
-## Installation
+Customize your Git commit workflow.
 
-### Requirements
+- Configure your commit identifier.
+- Select your default branch.
+- Manage commit types.
+- Choose between supported commit conventions.
+- Preview your commit messages before pushing.
 
-- Python 3.10 or newer
-- Git
+### 🎨 Interface
 
-### Setup
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/PontieuxMathys/DevDeck.git
-   cd DevDeck
-   ```
-
-2. Create a virtual environment:
-
-   ```bash
-   python -m venv .venv
-   ```
-
-3. Activate it:
-
-   **Linux / macOS**
-   ```bash
-   source .venv/bin/activate
-   ```
-
-   **Windows**
-   ```bash
-   .venv\Scripts\activate
-   ```
-
-4. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-5. Start DevDeck:
-
-   ```bash
-   python app.py
-   ```
-
-6. Open the address displayed in your terminal in your browser.
-
-## User Feedback
-
-Found a bug or have an idea for a new feature?
-
-Feel free to submit feedback through GitHub Issues.
-
-[Report a bug or suggest a feature](https://github.com/PontieuxMathys/DevDeck/issues/new/choose)
-
-## Security
-
-DevDeck executes Git and `make` commands on your computer.
-
-By default, it only listens on `127.0.0.1` (your computer). To use it from a tablet on a network you trust (Linux / macOS):
-
-```bash
-DEVDECK_HOST=0.0.0.0 python app.py
-```
-
-There is no authentication yet: anyone on that network can then control the app.
-
-Your projects are stored in `projects.json`, created on first launch and not meant to be committed.
-
-Only use it on trusted networks. Do not expose the application to the public internet without proper authentication and security measures.
-
-## Roadmap
-
-- [x] Dashboard interface
-- [x] Flask backend
-- [x] Project management
-- [x] Git integration
-- [x] Commit & Push
-- [x] Project deadlines
-- [x] Dark / light mode
-- [x] Commit customization
-- [ ] Additional development actions
-- [ ] Improved security and authentication
-
-## Author
-
-**Mathys Pontieux**
-
-First-year student at Epitech.
+- Dark mode.
+- Light mode.
+- Responsive layout.
+- Project-specific colors and visual indicators.
 
 ---
 
-*DevDeck is an ongoing project. Features and improvements are still being developed.*
+## 🛠️ Technologies
+
+DevDeck is built using lightweight technologies:
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend |
+| Flask | Web server and API |
+| HTML | Interface structure |
+| CSS | Styling and layout |
+| JavaScript | Dynamic interactions |
+| Git | Repository information and operations |
+
+---
+
+## 🚀 Installation
+
+### Requirements
+
+Before installing DevDeck, make sure you have:
+
+- Python 3
+- Git
+- Make
+- A Linux environment
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/PontieuxMathys/DevDeck.git
+cd DevDeck
+```
+
+### 2. Launch DevDeck
+
+Make the launcher executable:
+
+```bash
+chmod +x run.sh
+```
+
+Start the application:
+
+```bash
+./run.sh
+```
+
+The launcher automatically:
+
+1. Creates a Python virtual environment if necessary.
+2. Activates the virtual environment.
+3. Installs the required dependencies.
+4. Starts the Flask application.
+
+### 3. Open DevDeck
+
+Open your browser and visit:
+
+```text
+http://127.0.0.1:5000
+```
+
+DevDeck is now running locally on your machine.
+
+---
+
+## ⚙️ Getting Started
+
+Once DevDeck is running:
+
+1. Open the **Projects** tab.
+2. Add one of your local Git repositories.
+3. Enter its name and absolute repository path.
+4. Configure its start date and deadline.
+5. Select the project you want to work on.
+6. Open **Settings** to configure your commit preferences.
+
+Your dashboard will automatically display information from your registered repositories.
+
+---
+
+## 📂 Project Structure
+
+```text
+DevDeck/
+│
+├── app.py
+├── run.sh
+├── requirements.txt
+├── projects.json
+│
+├── assets/
+│   └── preview.png
+│
+├── templates/
+│   └── index.html
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   │
+│   └── js/
+│       └── script.js
+│
+└── utils/
+    ├── git_utils.py
+    └── project_utils.py
+```
+
+---
+
+## 🔒 Privacy
+
+DevDeck runs locally on your computer.
+
+Your project information and configuration are stored locally. The application accesses your registered repositories to retrieve Git information and perform the development operations you request.
+
+No external hosting is required to use the application.
+
+---
+
+## 🐛 Feedback & Contributions
+
+DevDeck is an evolving project, and feedback is welcome!
+
+If you encounter a bug, have an idea for a new feature or want to suggest an improvement, feel free to open an issue.
+
+- [Report a bug](https://github.com/PontieuxMathys/DevDeck/issues)
+- [Request a feature](https://github.com/PontieuxMathys/DevDeck/issues)
+- [View the source code](https://github.com/PontieuxMathys/DevDeck)
+
+Contributions and suggestions are appreciated.
+
+---
+
+## 👨‍💻 Author
+
+**Mathys Pontieux**
+
+GitHub: [@PontieuxMathys](https://github.com/PontieuxMathys)
+
+---
