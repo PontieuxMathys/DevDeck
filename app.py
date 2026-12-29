@@ -20,7 +20,7 @@ from utils.project_utils import (
 import subprocess
 import os
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 app = Flask(__name__)
@@ -405,6 +405,100 @@ def make_action():
         "success": result.returncode == 0,
         "output": result.stdout + result.stderr,
         "returncode": result.returncode
+    })
+
+@app.route("/api/weekly-activity")
+def weekly_activity():
+    data = load_projects()
+    projects = data.get("projects", [])
+
+    today = datetime.now().date()
+    first_day = today - timedelta(days=6)
+
+    days = {}
+
+    for i in range(7):
+        day = first_day + timedelta(days=i)
+        days[day.strftime("%Y-%m-%d")] = {}
+
+    for project in projects:
+        name = project.get("name", "Unknown")
+        path = project.get("path", "")
+
+        if not path:
+            continue
+
+        try:
+            result = subprocess.run(
+                [
+                    "git",
+                    "log",
+                    "--since=" + first_day.isoformat() + " 00:00:00",
+                    "--until=" + today.isoformat() + " 23:59:59",
+                    "--format=%ad",
+                    "--date=format:%Y-%m-%d"
+                ],
+                cwd=path,
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+
+            if result.returncode != 0:
+                continue
+
+            for line in result.stdout.splitlines():
+                day = line.strip()
+
+                if day in days:
+                    days[day][name] = (
+                        days[day].get(name, 0) + 1
+                    )
+
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+
+    return jsonify({
+        "days": days
+    })
+
+@app.route("/api/project-stats")
+def project_stats():
+    data = load_projects()
+    projects = data.get("projects", [])
+    results = []
+
+    for project in projects:
+        name = project.get("name", "Unknown")
+        path = project.get("path", "")
+
+        if not path:
+            continue
+
+        try:
+            result = subprocess.run(
+                ["git", "rev-list", "--count", "HEAD"],
+                cwd=path,
+                capture_output=True,
+                text=True,
+                timeout=10
+            )
+
+            if result.returncode != 0:
+                continue
+
+            count = int(result.stdout.strip())
+
+            results.append({
+                "name": name,
+                "commits": count
+            })
+
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            continue
+
+    return jsonify({
+        "projects": results
     })
 
 if __name__ == "__main__":

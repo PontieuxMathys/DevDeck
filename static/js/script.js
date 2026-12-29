@@ -1065,3 +1065,264 @@ makeReButton.addEventListener("click", function() {
 makeFcleanButton.addEventListener("click", function() {
     runMakeCommand("fclean");
 });
+
+function loadWeeklyActivity() {
+    const chart = document.getElementById("weekly-chart");
+    const legend = document.getElementById("weekly-legend");
+
+    fetch("/api/weekly-activity")
+        .then(response => response.json())
+        .then(data => {
+            chart.innerHTML = "";
+            legend.innerHTML = "";
+
+            const days = data.days;
+            const projectNames = new Set();
+
+            Object.values(days).forEach(day => {
+                Object.keys(day).forEach(name => {
+                    projectNames.add(name);
+                });
+            });
+
+            const projects = Array.from(projectNames).sort();
+
+            const colors = [
+                "#6f7cff",
+                "#b07cff",
+                "#ffc36b",
+                "#54d6a0",
+                "#ff7c9c",
+                "#48bde8",
+                "#e879f9"
+            ];
+
+            const projectColors = {};
+
+            projects.forEach((name, index) => {
+                projectColors[name] = colors[index % colors.length];
+            });
+
+            const totals = Object.values(days).map(day =>
+                Object.values(day).reduce((sum, count) => sum + count, 0)
+            );
+
+            const max = Math.max(...totals, 1);
+
+            Object.entries(days).forEach(([date, day]) => {
+                const total = Object.values(day).reduce(
+                    (sum, count) => sum + count, 0
+                );
+
+                const dayElement = document.createElement("div");
+                dayElement.className = "day";
+
+                const stack = document.createElement("div");
+                stack.className = "bar-stack";
+
+                projects.forEach(name => {
+                    const count = day[name] || 0;
+
+                    if (count === 0) {
+                        return;
+                    }
+
+                    const segment = document.createElement("div");
+                    segment.className = "bar-segment";
+                    segment.style.height = `${count / max * 140}px`;
+                    segment.style.backgroundColor = projectColors[name];
+
+                    segment.dataset.tooltip =
+                        `${name.toUpperCase()} : ${count} commit(s)`;
+
+                    stack.appendChild(segment);
+                });
+
+                const label = document.createElement("span");
+                label.textContent = new Date(
+                    date + "T12:00:00"
+                ).toLocaleDateString("en-GB", {
+                    weekday: "short"
+                });
+
+                dayElement.appendChild(stack);
+                dayElement.appendChild(label);
+                chart.appendChild(dayElement);
+            });
+
+            projects.forEach(name => {
+                const item = document.createElement("div");
+                item.className = "legend-item";
+
+                const dot = document.createElement("span");
+                dot.className = "legend-dot";
+                dot.style.backgroundColor = projectColors[name];
+
+                const label = document.createElement("span");
+                label.textContent = name.toUpperCase();
+
+                item.appendChild(dot);
+                item.appendChild(label);
+                legend.appendChild(item);
+            });
+
+            if (projects.length === 0) {
+                chart.innerHTML = '<p class="muted">No commits this week.</p>';
+            }
+        })
+        .catch(error => {
+            console.error("Weekly activity error:", error);
+            chart.innerHTML =
+                '<p class="muted">Unable to load weekly activity.</p>';
+        });
+}
+
+loadWeeklyActivity();
+
+// ---------- Project Commit Graph ----------
+
+function loadProjectGraph() {
+    const donut = document.getElementById("project-donut");
+    const totalElement = document.getElementById("project-total");
+    const legend = document.getElementById("project-legend");
+    const emptyMessage = document.getElementById("project-graph-empty");
+    const tooltip = document.getElementById("donut-tooltip");
+
+    if (!donut || !totalElement || !legend || !emptyMessage || !tooltip)
+        return;
+
+    fetch("/api/project-stats")
+        .then(function(response) {
+            if (!response.ok)
+                throw new Error("Failed to load project statistics");
+
+            return response.json();
+        })
+        .then(function(data) {
+            const projects = (data.projects || []).filter(function(project) {
+                return Number(project.commits) > 0;
+            });
+
+            legend.innerHTML = "";
+            totalElement.textContent = "0";
+            tooltip.style.display = "none";
+
+            const total = projects.reduce(function(sum, project) {
+                return sum + Number(project.commits);
+            }, 0);
+
+            totalElement.textContent = total;
+
+            if (projects.length === 0) {
+                donut.style.background = "var(--edge)";
+                emptyMessage.textContent = "No commits available.";
+                emptyMessage.style.display = "block";
+                donut.onmousemove = null;
+                donut.onmouseleave = null;
+                return;
+            }
+
+            emptyMessage.style.display = "none";
+
+            const colors = [
+                "#6f7cff",
+                "#b07cff",
+                "#ffc36b",
+                "#54d6a0",
+                "#ff7c9c",
+                "#48bde8",
+                "#e879f9"
+            ];
+
+            const projectColors = {};
+            let current = 0;
+            const gradients = [];
+
+            projects.forEach(function(project, index) {
+                const commits = Number(project.commits);
+                const percentage = commits / total * 100;
+                const end = current + percentage;
+                const color = colors[index % colors.length];
+
+                projectColors[project.name] = color;
+                gradients.push(color + " " + current + "% " + end + "%");
+                current = end;
+
+                const item = document.createElement("div");
+                const dot = document.createElement("span");
+                const label = document.createElement("span");
+
+                item.className = "project-legend-item";
+                dot.className = "legend-dot";
+                dot.style.backgroundColor = color;
+
+                label.textContent = project.name.toUpperCase()
+                    + " (" + commits + ")";
+
+                item.appendChild(dot);
+                item.appendChild(label);
+                legend.appendChild(item);
+            });
+
+            donut.style.background =
+                "conic-gradient(" + gradients.join(", ") + ")";
+
+            donut.onmousemove = function(event) {
+                const rect = donut.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const x = event.clientX - rect.left;
+                const y = event.clientY - rect.top;
+                const dx = x - centerX;
+                const dy = y - centerY;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const radius = Math.min(rect.width, rect.height) / 2;
+
+                if (distance < radius * 0.45 || distance > radius) {
+                    tooltip.style.display = "none";
+                    return;
+                }
+
+                let angle = Math.atan2(dx, -dy) * 180 / Math.PI;
+
+                if (angle < 0)
+                    angle += 360;
+
+                let currentAngle = 0;
+                let selectedProject = null;
+
+                projects.forEach(function(project) {
+                    const part = Number(project.commits) / total * 360;
+                    const endAngle = currentAngle + part;
+
+                    if (angle >= currentAngle && angle < endAngle)
+                        selectedProject = project;
+
+                    currentAngle = endAngle;
+                });
+
+                if (!selectedProject) {
+                    tooltip.style.display = "none";
+                    return;
+                }
+
+                tooltip.textContent = selectedProject.name.toUpperCase()
+                    + " : " + selectedProject.commits + " commits";
+
+                tooltip.style.display = "block";
+                tooltip.style.left = event.clientX + 12 + "px";
+                tooltip.style.top = event.clientY + 12 + "px";
+            };
+
+            donut.onmouseleave = function() {
+                tooltip.style.display = "none";
+            };
+        })
+        .catch(function(error) {
+            console.error("Project graph error:", error);
+            emptyMessage.textContent = "Unable to load project data.";
+            emptyMessage.style.display = "block";
+        });
+}
+
+loadProjectGraph();

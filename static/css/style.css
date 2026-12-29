@@ -196,6 +196,8 @@ main {
 .projects,
 .actions {
     grid-column: span 3;
+    align-self: start;
+    height: auto;
 }
 
 /* ---------- Weekly activity ---------- */
@@ -322,11 +324,13 @@ main {
 }
 
 .actions .btn {
-    flex: 1;
+    flex: none;
+    min-height: 90px;
 }
 
 .actions .primary {
-    flex: 2;
+    flex: none;
+    min-height: 160px;
     font-size: 17px;
 }
 
@@ -431,10 +435,6 @@ main {
     .week {
         min-height: 280px;
     }
-
-    .projects {
-        min-height: 250px;
-    }
 }
 
 @media (max-width: 650px) {
@@ -528,7 +528,7 @@ main {
     margin: 0;
     font-size: 14px;
     color: #e0ddef;
-    font-weight: : 500;
+    font-weight: 500;
 }
 
 /* ---------- Deadline indicator ---------- */
@@ -929,4 +929,99 @@ main {
     font-size: 12px;
     font-family: monospace;
     line-height: 1.5;
+}
+
+/* ---------- Weekly activity chart ---------- */
+
+.bar-stack {
+    height: 140px;
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    align-items: center;
+    width: 28px;
+}
+
+.bar-segment {
+    position: relative;
+    width: 100%;
+    min-height: 2px;
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+.bar-segment:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card);
+    color: var(--text);
+    padding: 6px 10px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.weekly-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text);
+}
+
+.legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+/* ---------- Project graph legend ---------- */
+
+.project-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.project-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    font-size: 13px;
+}
+
+.project-legend-item .legend-dot {
+    flex-shrink: 0;
+}
+
+/* ---------- Project graph tooltip ---------- */
+
+.donut-tooltip {
+    display: none;
+    position: fixed;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--edge);
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    white-space: nowrap;
+    z-index: 1000;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
