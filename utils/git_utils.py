@@ -1,177 +1,55 @@
 import subprocess
 
-def get_recent_commits(project_path):
-    result = subprocess.run(
-        [
-            "git",
-            "log",
-            "-5",
-            "--date=format:%d/%m/%Y %H:%M",
-            "--pretty=format:%an|%ad|%s"],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=project_path
-    )
-    lines = result.stdout.splitlines()
-    commits = []
-    for line in lines:
-        parts = line.split("|")
-        commit = {
-            "author": parts[0],
-            "date": parts[1],
-            "message": parts[2]
-        }
-        commits.append(commit)
-    return commits
 
-def get_commits_today(project_path):
-    result = subprocess.run(
-        [
-            "git",
-            "rev-list",
-            "--count",
-            "--since=midnight",
-            "HEAD"
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=project_path
-    )
-    return int(result.stdout.strip())
+def run_git(path, *args, check=False):
+    return subprocess.run(["git", *args], cwd=path, capture_output=True,
+                          text=True, check=check, timeout=60)
 
-def get_commits_to_pull(project_path):
-    result = subprocess.run(
-        [
-            "git",
-            "rev-list",
-            "--count",
-            "HEAD..@{upstream}"
-        ],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
 
-    if result.returncode != 0:
-        return None
+def get_recent_commits(path):
+    output = run_git(path, "log", "-5", "--date=format:%d/%m/%Y %H:%M",
+                     "--pretty=format:%an|%ad|%s", check=True).stdout
+    keys = ("author", "date", "message")
+    return [dict(zip(keys, line.split("|", 2))) for line in output.splitlines()]
 
-    return int(result.stdout.strip())
 
-def get_uncommitted_files(project_path):
-    result = subprocess.run(
-        [
-            "git",
-            "status",
-            "--porcelain",
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        cwd=project_path
-    )
+def get_commits_today(path):
+    return int(run_git(path, "rev-list", "--count", "--since=midnight",
+                       "HEAD", check=True).stdout)
 
-    return len(result.stdout.splitlines())
 
-def commit_and_push(project_path, message, branch):
-    branches = get_branches(project_path)
+def get_commits_to_pull(path):
+    result = run_git(path, "rev-list", "--count", "HEAD..@{upstream}")
+    return int(result.stdout) if result.returncode == 0 else None
 
-    if branch not in branches:
-        return {
-            "success": False,
-            "error": "Selected branch does not exist."
-        }
 
-    switch_result = subprocess.run(
-        ["git", "switch", branch],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
+def get_uncommitted_files(path):
+    return len(run_git(path, "status", "--porcelain", check=True).stdout.splitlines())
 
-    if switch_result.returncode != 0:
-        return {
-            "success": False,
-            "error": switch_result.stderr
-        }
 
-    add_result = subprocess.run(
-        ["git", "add", "-A"],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
+def get_branches(path):
+    result = run_git(path, "branch", "--format=%(refname:short)")
+    return result.stdout.splitlines() if result.returncode == 0 else []
 
-    if add_result.returncode != 0:
-        return {
-            "success": False,
-            "error": add_result.stderr
-        }
 
-    status_result = subprocess.run(
-        ["git", "diff", "--cached", "--quiet"],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
+def stage_changes(path, branch):
+    for args in (("switch", branch), ("add", "-A")):
+        result = run_git(path, *args)
+        if result.returncode != 0:
+            return result.stderr
+    if run_git(path, "diff", "--cached", "--quiet").returncode == 0:
+        return "No changes to commit."
+    return None
 
-    if status_result.returncode == 0:
-        return {
-            "success": False,
-            "error": "No changes to commit."
-        }
 
-    if status_result.returncode != 1:
-        return {
-            "success": False,
-            "error": status_result.stderr
-        }
-
-    commit_result = subprocess.run(
-        ["git", "commit", "-m", message],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
-
-    if commit_result.returncode != 0:
-        return {
-            "success": False,
-            "error": commit_result.stderr
-        }
-
-    push_result = subprocess.run(
-        ["git", "push", "-u", "origin", branch],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
-
-    if push_result.returncode != 0:
-        return {
-            "success": False,
-            "error": push_result.stderr
-        }
-
-    return {
-        "success": True,
-        "message": "Commit and push successful."
-    }
-
-def get_branches(project_path):
-    result = subprocess.run(
-        [
-            "git",
-            "branch",
-            "--format=%(refname:short)"
-        ],
-        capture_output=True,
-        text=True,
-        cwd=project_path
-    )
-
-    if result.returncode != 0:
-        return []
-
-    return result.stdout.splitlines()
+def commit_and_push(path, message, branch):
+    if branch not in get_branches(path):
+        return {"success": False, "error": "Selected branch does not exist."}
+    error = stage_changes(path, branch)
+    if error:
+        return {"success": False, "error": error}
+    for args in (("commit", "-m", message), ("push", "-u", "origin", branch)):
+        result = run_git(path, *args)
+        if result.returncode != 0:
+            return {"success": False, "error": result.stderr}
+    return {"success": True, "message": "Commit and push successful."}

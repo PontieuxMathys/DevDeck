@@ -160,15 +160,11 @@ DevDeck/
 │   └── index.html
 │
 ├── static/
-│   ├── css/
-│   │   └── style.css
-│   │
-│   └── js/
-│       └── script.js
+│   ├── css/      base, layout, dashboard, projects, forms
+│   └── js/       main.js + un module par fonctionnalité
 │
+├── routes/
 └── utils/
-    ├── git_utils.py
-    └── project_utils.py
 ```
 
 ---

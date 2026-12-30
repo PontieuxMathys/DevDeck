@@ -1,0 +1,65 @@
+#project-form-container { margin-top: 20px; }
+#project-form { display: flex; flex-direction: column; gap: 10px; max-width: 600px; margin-top: 20px; }
+#project-form label { margin-top: 8px; color: var(--muted); font-size: 14px; }
+#project-form input { width: 100%; min-height: 44px; padding: 12px; border-radius: 8px; background: var(--bg); font-size: 14px; }
+.form-buttons { display: flex; gap: 12px; margin-top: 15px; }
+.form-buttons button { min-width: 130px; }
+
+#settings-page main { display: block; }
+#settings-page .card { max-width: 760px; padding: 28px; }
+#settings-page .card h2 { margin-bottom: 25px; }
+#commit-settings-form { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 12px 20px; }
+#commit-settings-form label, #commit-form label { font-size: 14px; font-weight: 600; }
+
+#commit-settings-form input, #commit-settings-form select,
+#commit-form input, #commit-form select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 9px;
+    background: var(--bg);
+    font-size: 14px;
+}
+
+#commit-settings-form > label:last-of-type { margin-top: 12px; }
+
+#commit-settings-form > label:last-of-type,
+#commit-types-list,
+#commit-settings-form .form-buttons,
+#commit-settings-form button[type="submit"] { grid-column: 1 / -1; }
+
+#commit-types-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.commit-type-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: 9px; background: var(--bg); }
+.commit-type-item span { font-size: 14px; font-weight: 600; }
+.commit-type-item button { padding: 6px 10px; font-size: 12px; }
+#commit-settings-form .form-buttons { gap: 10px; margin-top: 10px; }
+#commit-settings-form .form-buttons input { flex: 1; }
+#commit-settings-form button[type="submit"] { justify-self: start; min-width: 150px; margin-top: 10px; }
+
+.modal { position: fixed; inset: 0; z-index: 1000; display: flex; justify-content: center; align-items: center; padding: 20px; background: rgb(0 0 0 / 70%); }
+.modal.hidden { display: none; }
+.modal-content { width: 100%; max-width: 480px; padding: 30px; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; box-shadow: 0 15px 50px rgb(0 0 0 / 35%); }
+.modal-content h2 { margin-bottom: 25px; }
+#commit-form { display: flex; flex-direction: column; gap: 12px; }
+#commit-form .form-buttons { gap: 10px; }
+#commit-form .form-buttons button { flex: 1; }
+
+@media (max-width: 650px) {
+    #project-form { max-width: 100%; }
+    .form-buttons { flex-wrap: wrap; }
+}
+
+@media (max-width: 600px) {
+    #settings-page .card { padding: 18px; }
+    #commit-settings-form { grid-template-columns: 1fr; }
+    #commit-settings-form > label:last-of-type,
+    #commit-types-list,
+    #commit-settings-form .form-buttons,
+    #commit-settings-form button[type="submit"] { grid-column: 1; }
+    #commit-settings-form .form-buttons { flex-wrap: wrap; }
+}
+
+@media (max-width: 500px) {
+    .modal-content { padding: 20px; }
+    #commit-form .form-buttons { flex-direction: column; }
+}

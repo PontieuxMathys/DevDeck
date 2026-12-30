@@ -5,13 +5,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DevDeck</title>
-    <link rel="stylesheet"
-        href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/projects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/forms.css') }}">
 </head>
 
 <body>
 
-    <!-- Header -->
     <header class="topbar">
         <h1 class="logo">◆ DevDeck</h1>
 
@@ -29,11 +31,10 @@
 
         <label class="switch" for="theme">
             <input type="checkbox" id="theme">
-            <span>Light mode</span>
+            <span>Dark mode</span>
         </label>
     </header>
 
-    <!-- Dashboard page -->
     <div id="dashboard-page">
 
         <div class="title">
@@ -49,7 +50,6 @@
 
         <main>
 
-            <!-- Statistics -->
             <section class="stats">
 
                 <article class="card">
@@ -95,7 +95,6 @@
 
             </section>
 
-            <!-- Weekly activity -->
             <section class="card week">
                 <div class="card-heading">
                     <div>
@@ -111,7 +110,6 @@
                 <div id="weekly-legend" class="weekly-legend"></div>
             </section>
 
-            <!-- Deadlines and recent commits -->
             <section class="card deadlines">
                 <h2>Deadlines & Recent Activity</h2>
 
@@ -128,7 +126,6 @@
                 </div>
             </section>
 
-            <!-- Projects -->
             <section class="card projects">
                 <h2>Projects</h2>
 
@@ -145,7 +142,6 @@
                 </p>
             </section>
 
-            <!-- Actions -->
             <section class="card actions">
                 <h2>Actions</h2>
 
@@ -166,7 +162,6 @@
                     git rm
                 </button>
 
-                <!-- Command results -->
                 <div id="action-result" class="action-result hidden">
 
                     <div class="action-counters">
@@ -187,7 +182,6 @@
         </main>
     </div>
 
-    <!-- Commit & Push Modal -->
     <div id="commit-modal" class="modal hidden">
         <div class="modal-content">
             <h2>Commit & Push</h2>
@@ -230,7 +224,6 @@
         </div>
     </div>
 
-    <!-- Projects page -->
     <div id="projects-page" class="hidden">
 
         <div class="title">
@@ -254,7 +247,6 @@
                 </div>
             </section>
 
-            <!-- Add project form -->
             <section id="project-form-container" class="card hidden">
                 <h2>Add a project</h2>
 
@@ -287,7 +279,6 @@
                 </form>
             </section>
 
-            <!-- Edit project form -->
             <section id="edit-project-container" class="card hidden">
                 <h2>Edit project</h2>
 
@@ -323,7 +314,6 @@
 
     </div>
 
-    <!-- Settings page -->
     <div id="settings-page" class="hidden">
 
         <div class="title">
@@ -386,7 +376,7 @@
 
     </div>
 
-    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
 
 </body>
 </html>

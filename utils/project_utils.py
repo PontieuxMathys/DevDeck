@@ -1,11 +1,15 @@
 import json
 
+DEFAULT_SETTINGS = {
+    "convention": "epitech", "identifier": "", "default_branch": "main",
+    "types": ["feat", "fix", "refactor", "docs", "style", "test"]
+}
+
 def load_projects():
     try:
         with open("projects.json", "r") as file:
             return json.load(file)
     except FileNotFoundError:
-        # First launch: projects.json is not in the repository
         data = {"selected_project": None, "projects": []}
         save_projects(data)
         return data
@@ -54,20 +58,7 @@ def get_commit_settings(project):
     settings = project.get("commit_settings")
 
     if settings is None:
-        settings = {
-            "convention": "epitech",
-            "identifier": "",
-            "default_branch": "main",
-            "types": [
-                "feat",
-                "fix",
-                "refactor",
-                "docs",
-                "style",
-                "test"
-            ]
-        }
-
+        settings = dict(DEFAULT_SETTINGS, types=list(DEFAULT_SETTINGS["types"]))
         project["commit_settings"] = settings
 
     return settings
